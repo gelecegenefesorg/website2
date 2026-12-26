@@ -1,0 +1,122 @@
+<!doctype html><html lang="az"><head><meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fuad-a qarşı şahmat</title>
+<style>
+:root{color-scheme:dark;--bg:#312e2b;--fg:#eee;--l:#ebecd0;--d:#739552;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif}
+main{width:min(100%,70vh,520px);margin:auto}
+.r{display:flex;justify-content:space-between;padding:10px;font-size:18px}
+#b{display:grid;grid-template-columns:repeat(8,1fr);touch-action:manipulation}
+#b button{aspect-ratio:1;border:0;padding:0;background:var(--l);position:relative;font:min(9vw,7vh,48px)/1 "Segoe UI Symbol","Noto Sans Symbols2",serif;color:#000}
+#b button.d{background:var(--d)}#b button.s{background:#f5f682}#b button.c{background:#e53935}
+#b button.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 2px #000}
+#b button.m::after{content:"";position:absolute;inset:38%;border-radius:50%;background:#0006}
+#b i{position:absolute;font:bold 10px system-ui;color:#333;text-shadow:none}
+.k{display:flex;flex-wrap:wrap;gap:8px;padding:10px}.k button{flex:1 0 28%;padding:12px;font-size:15px}
+img{display:block;margin:8px auto;max-height:180px}
+#b button.p{background:#7fa7d9}[hidden]{display:none!important}
+.o{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px;z-index:2}.o input,.o button{font-size:18px;padding:12px}
+#rt{white-space:pre-line;padding:0 10px}ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;padding:0 10px}li{padding:4px}
+</style></head><body><main>
+<div class="r"><span>Fuad</span><span id="t1"></span></div><div id="b"></div>
+<div class="r"><span id="me"></span><span id="t0"></span></div><div class="r" id="st" aria-live="polite"></div>
+<div class="k"><button id="u">↶ Geri al</button><button id="f">↷ İrəli al</button><button id="q">Təslim ol</button><button id="l">◀</button><button id="r">▶</button><button id="n">Yeni oyun</button><button id="x">Hesabı dəyiş</button></div><div id="rt"></div><ul id="ml"></ul></main>
+<div class="o" id="reg"><b>Qeydiyyat</b><input id="ad" placeholder="Adınız" maxlength="30"><input id="em" type="email" placeholder="E-poçt"><span>Adınız, e-poçtunuz və oyun hesabatı oyunun sahibinə göndərilir.</span><span id="err" role="alert"></span><button id="go">Daxil ol</button></div>
+<div class="o" id="pr" hidden><button value="q">Vəzir</button><button value="r">Top</button><button value="b">Fil</button><button value="n">At</button></div>
+<script id="eng">const V={p:100,n:320,b:330,r:500,q:900,k:0},ch={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟\uFE0E'};
+const D=[[1,0],[-1,0],[0,1],[0,-1]],X=[[1,1],[1,-1],[-1,1],[-1,-1]],N=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+const mine=(p,w)=>p!='.'&&(p==p.toUpperCase())==w,at=(s,r,c)=>r>=0&&r<8&&c>=0&&c<8?s.b[r*8+c]:null;
+function attacked(s,i,w){const r=i>>3,c=i&7,is=(y,x,t)=>{const p=at(s,y,x);return p&&mine(p,w)&&t.includes(p.toLowerCase())};
+ if(is(r+(w?1:-1),c-1,'p')||is(r+(w?1:-1),c+1,'p')||N.some(([a,b])=>is(r+a,c+b,'n'))||[...D,...X].some(([a,b])=>is(r+a,c+b,'k')))return true;
+ for(const [ds,t] of [[D,'rq'],[X,'bq']])for(const [a,b] of ds){let y=r+a,x=c+b;while(at(s,y,x)=='.'){y+=a;x+=b}if(is(y,x,t))return true}return false}
+const check=(s,w)=>attacked(s,s.b.indexOf(w?'K':'k'),!w);
+function pseudo(s){const out=[],w=s.w;s.b.forEach((p,i)=>{if(!mine(p,w))return;const r=i>>3,c=i&7,t=p.toLowerCase(),add=(y,x)=>out.push([i,y*8+x]);
+ if(t=='p'){const d=w?-1:1;if(at(s,r+d,c)=='.'){add(r+d,c);if(r==(w?6:1)&&at(s,r+2*d,c)=='.')add(r+2*d,c)}
+  for(const x of[c-1,c+1]){const q=at(s,r+d,x);if(q&&(mine(q,!w)||(r+d)*8+x==s.ep))add(r+d,x)}return}
+ for(const [a,b] of t=='n'?N:t=='r'?D:t=='b'?X:[...D,...X]){let y=r+a,x=c+b,q;while((q=at(s,y,x))&&!mine(q,w)){add(y,x);if(t=='n'||t=='k'||q!='.')break;y+=a;x+=b}}
+ const h=w?56:0;if(t=='k'&&i==h+4&&!check(s,w))for(const [f,rk,em,via,to] of[['K',7,[5,6],5,6],['Q',0,[1,2,3],3,2]])
+  if(s.c.includes(w?f:f.toLowerCase())&&s.b[h+rk]==(w?'R':'r')&&em.every(x=>s.b[h+x]=='.')&&!attacked(s,h+via,!w))out.push([i,h+to])});return out}
+function make(s,m){const [f,t]=m;const b=s.b.slice(),p=b[f],l=p.toLowerCase();let c=s.c;
+ if(l=='p'&&t==s.ep)b[(f&56)+(t&7)]='.';b[t]=p;b[f]='.';
+ if(l=='p'&&(t<8||t>55)){const x=m[2]||'q';b[t]=s.w?x.toUpperCase():x};
+ if(l=='k'&&Math.abs(t-f)==2){const a=t>f?f+3:f-4;b[(f+t)/2]=b[a];b[a]='.'}
+ for(const [sq,x] of[[60,'KQ'],[4,'kq'],[63,'K'],[56,'Q'],[7,'k'],[0,'q']])if(sq==f||sq==t)for(const y of x)c=c.replace(y,'');
+ return{b,w:!s.w,c,ep:l=='p'&&Math.abs(t-f)==16?(f+t)/2:-1}}
+const sorted=s=>pseudo(s).map(m=>[s.b[m[1]]=='.'?0:10*V[s.b[m[1]].toLowerCase()]-V[s.b[m[0]].toLowerCase()]/10+1,m]).sort((a,b)=>b[0]-a[0]);
+const legal=s=>sorted(s).map(x=>x[1]).filter(m=>!check(make(s,m),s.w));
+function score(s){let v=0;s.b.forEach((p,i)=>{if(p=='.')return;const w=p<'a',t=p.toLowerCase(),r=i>>3,c=i&7,mid=6-(Math.abs(r-3.5)+Math.abs(c-3.5)|0),adv=w?7-r:r;
+ const x=V[t]+(t=='p'?adv*6+(c>1&&c<6?mid*4:0):t=='n'||t=='b'?mid*10:t=='k'?-adv*20+(c==6||c==2?30:0):0);v+=w?x:-x});return s.w?v:-v}
+let stop=0;
+function search(s,d,a,b,ply){if(Date.now()>stop)throw 0;const q=d<=0;if(q){const e=score(s);if(e>=b)return b;a=Math.max(a,e)}
+ let any=false;for(const [k,m] of sorted(s)){if(q&&!k)break;const n=make(s,m);if(check(n,s.w))continue;any=true;
+  const v=-search(n,d-1,-b,-a,ply+1);if(v>=b)return b;if(v>a)a=v}
+ if(!any&&!q)return check(s,s.w)?-1e5+ply:0;return a}
+function best(s){const ms=legal(s);let top=ms[0];stop=Date.now()+3000;
+ try{for(let d=1;d<20;d++){ms.sort((x,y)=>(y==top)-(x==top));let a=-1e6,cur;for(const m of ms){const v=-search(make(s,m),d-1,-1e6,-a,1);if(v>a){a=v;cur=m}}top=cur}}catch(e){if(e!==0)throw e}return top}
+const sq=i=>'abcdefgh'[i&7]+(8-(i>>3));
+function judge(s,m){stop=Date.now()+2500;let list=[];try{for(let d=0;d<3;d++){list=legal(s).map(k=>[-search(make(s,k),d,-1e6,1e6,1),k]).sort((a,b)=>b[0]-a[0]);stop=d?stop:Date.now()+2500}}catch(e){if(e!==0)throw e}
+ const cl=x=>Math.max(-1500,Math.min(1500,x)),x=cl(list.find(a=>a[1][0]==m[0]&&a[1][1]==m[1])[0]),top=cl(list[0][0]),loss=Math.max(0,top-x),n=make(s,m),p=s.b[m[0]].toLowerCase(),h=s.b[m[1]].toLowerCase();
+ let tag;if(loss<=20&&'nbrq'.includes(p)&&V[p]-(V[h]||0)>=200&&attacked(n,m[1],n.w)&&x>=-50&&x<600)tag='Brilliant';
+ else if(loss<=10)tag=list[1]&&top-cl(list[1][0])>=150&&h=='.'?'Great':'Ən yaxşı';else if(top>=250&&loss>=200&&x>=-100)tag='Miss';
+ else tag=loss<=50?'Yaxşı':loss<=100?'Qeyri-dəqiq':loss<=250?'Səhv':'Blunder';return{tag,loss,best:sq(list[0][1][0])+'-'+sq(list[0][1][1])}}
+</script>
+<script>
+const $=id=>document.getElementById(id),get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const COL={Brilliant:'#1baca6',Great:'#7fb0dd','Ən yaxşı':'#8fd060','Yaxşı':'#b5cc9a','Qeyri-dəqiq':'#f0c030','Səhv':'#f0902a',Miss:'#f07a8c',Blunder:'#ff5a50'};
+const BOOK=['52,36 12,28 62,45 1,18','52,36 10,26 62,45 11,19','51,35 11,27 50,34 12,20'].map(x=>x.split(' '));
+const src=$('eng').textContent+';onmessage=e=>{const d=e.data;if(d.s)postMessage(best(d.s));else d.moves.forEach((m,i)=>postMessage(judge(d.states[i],m)))}';
+const worker=()=>new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+let users=get('users',{}),email=get('last',''),H,M,view,redo,sel,pre,over,T,msg,tags,think,ac;
+const me=()=>users[email],cur=()=>H[H.length-1];
+function beep(...f){try{ac=ac||new AudioContext();f.forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.12;o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.13)})}catch(e){}}
+function stopThink(){think&&think.terminate();think=null}
+function start(){stopThink();H=[{b:[...'rnbqkbnrpppppppp'+'.'.repeat(32)+'PPPPPPPPRNBQKBNR'],w:true,c:'KQkq',ep:-1}];M=[];redo=[];tags=[];view=0;sel=pre=null;over=false;T=[600,600];msg='';draw()}
+function play(m){const s=cur(),hit=s.b[m[1]]!='.',n=make(s,m);H.push(n);M.push(m);view=M.length;sel=null;
+ const c=check(n,n.w),any=legal(n).length;c?any?beep(880,1175):beep(660,440,220):beep(hit?140:240);
+ const key=x=>x.b.join('')+x.w+x.c+x.ep;
+ if(!any)end(c?(n.w?0:1):.5,c?'mat':'pat');else if(H.filter(x=>key(x)==key(n)).length>2)end(.5,'üç dəfə təkrar');draw()}
+function fuad(){if(over||cur().w)return;const done=m=>{stopThink();play(m);if(pre&&!over){const p=pre;pre=null;if(legal(cur()).some(x=>x[0]==p[0]&&x[1]==p[1])){play(p);fuad()}draw()}};
+ const past=M.map(m=>m[0]+','+m[1]),o=BOOK.find(l=>l.length>past.length&&past.every((x,i)=>x==l[i]));
+ think=worker();if(o){const t=think;setTimeout(()=>{if(think==t)done(o[past.length].split(',').map(Number))},500)}else{think.onmessage=e=>done(e.data);think.postMessage({s:cur()})}draw()}
+function tap(i){if(!me()||over)return;if(view!=M.length){view=M.length;return draw()}const s=cur(),own=s.b[i]!='.'&&s.b[i]<'a';
+ if(!s.w){if(own){sel=i;pre=null}else if(sel!=null){pre=[sel,i];sel=null}return draw()}
+ if(sel!=null&&legal(s).some(m=>m[0]==sel&&m[1]==i)){const m=[sel,i],go=p=>{redo=[];$('pr').hidden=true;play(p?[...m,p]:m);fuad()};
+  if(s.b[sel]=='P'&&i<8){$('pr').hidden=false;[...$('pr').children].forEach(x=>x.onclick=()=>go(x.value))}else go()}else{sel=own?i:null;draw()}}
+function end(x,why){if(over)return;over=true;pre=null;stopThink();const u=me(),o=u.elo;let d=Math.round(40*(x-1/(1+10**((1600-o)/400))));if(!x)d=Math.min(d,-1);u.elo=Math.max(100,o+d);put('users',users);
+ msg=(x==1?u.name+' qalib gəldi!':x?'Heç-heçə':'Fuad uddu')+` (${why}). Elo: ${o} → ${u.elo}`;analyse({oyuncu:u.name,email,netice:msg})}
+const mail=data=>fetch('https://formsubmit.co/ajax/fuadguliyev1982@gmail.com',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)}).then(r=>r.json()).then(j=>{if(String(j.success)!='true')throw j});
+const tarix=()=>new Date().toLocaleString('az-AZ');
+function analyse(info){const job={id:Date.now(),info:{...info,tarix:tarix(),oyuncunun_qalan_vaxti:clock(T[0]),fuadin_qalan_vaxti:clock(T[1])},moves:M.slice(),states:H.slice()};put('queue',[...get('queue',[]),job]);run(job,tags=[])}
+function run({id,info,moves,states},out){const w=worker();w.onmessage=e=>{out.push(e.data);if(out===tags)draw();if(out.length<moves.length)return;w.terminate();
+  const line=(m,i)=>`${(i>>1)+1}${i%2?'...':'.'} ${sq(m[0])}-${sq(m[1])} ${out[i].tag}${out[i].loss>50?' (daha yaxşı: '+out[i].best+')':''}`;
+  const say=p=>Object.keys(COL).map(k=>[k,out.filter((t,i)=>i%2==p&&t.tag==k).length]).filter(x=>x[1]).map(x=>x.join(': ')).join(', ');
+  mail({_subject:`Şahmat hesabatı: ${info.oyuncu} (${info.email})`,...info,gedis_sayi:Math.ceil(moves.length/2),
+   oyuncu_xulasesi:rating(0,out),oyuncu_gedis_novleri:say(0),fuad_xulasesi:rating(1,out),fuad_gedis_novleri:say(1),
+   oyuncunun_esas_sehvleri:moves.map((m,i)=>i%2==0&&out[i].loss>100?line(m,i):'').filter(Boolean).join('\n')||'yoxdur',
+   butun_gedisler:moves.map(line).join('\n')}).then(()=>put('queue',get('queue',[]).filter(j=>j.id!=id))).catch(e=>console.error(e))};
+ w.postMessage({moves,states})}
+function rating(p,list=tags){const l=list.filter((t,i)=>i%2==p);if(!l.length)return'';const a=l.reduce((n,t)=>n+100*Math.exp(-t.loss/250),0)/l.length;return`dəqiqlik ${a.toFixed(1)}/100, oyun reytinqi ~${Math.round(100+1900*(a/100)**3)}`}
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function info(){const u=me()||{name:'',elo:200};$('t0').textContent=clock(T[0]);$('t1').textContent=clock(T[1]);$('me').textContent=`${u.name} (${u.elo})`;
+ $('st').textContent=msg?msg+(tags.length<M.length?` Təhlil: ${tags.length}/${M.length}`:''):cur().w?u.name+', növbə sizindir':'Fuad düşünür...'}
+function draw(){const s=H[view],mv=sel!=null&&s.w?legal(s).filter(m=>m[0]==sel).map(m=>m[1]):[],c=check(s,s.w)?s.b.indexOf(s.w?'K':'k'):-1,last=M[view-1]||[];
+ s.b.forEach((p,i)=>{const e=$('b').children[i],r=i>>3,x=i&7;e.className=[(r+x)%2?'d':'',i==sel||last[0]===i||last[1]===i?'s':'',pre&&pre.includes(i)?'p':'',i==c?'c':'',p!='.'&&p<'a'?'w':'',mv.includes(i)?'m':''].join(' ');
+  e.textContent=ch[p.toLowerCase()]||'';if(!x)e.insertAdjacentHTML('beforeend',`<i style="left:2px;top:1px">${8-r}</i>`);if(r==7)e.insertAdjacentHTML('beforeend',`<i style="right:2px;bottom:1px">${'abcdefgh'[x]}</i>`)});
+ $('rt').textContent=over&&tags.length?`Siz: ${rating(0)}\nFuad: ${rating(1)}`:'';
+ $('ml').replaceChildren(...M.map((m,i)=>{const e=document.createElement('li'),t=over&&tags[i];e.textContent=`${sq(m[0])}-${sq(m[1])} ${t?t.tag:''}`;if(t)e.style.color=COL[t.tag];if(i==view-1)e.style.background='#0005';e.onclick=()=>{view=i+1;sel=null;draw()};return e}));info()}
+for(let i=0;i<64;i++){const e=document.createElement('button');e.onclick=()=>tap(i);$('b').append(e)}
+const go=n=>{view=Math.max(0,Math.min(M.length,n));sel=null;draw()};
+$('l').onclick=()=>go(view-1);$('r').onclick=()=>go(view+1);onkeydown=e=>{if(e.key=='ArrowLeft')go(view-1);if(e.key=='ArrowRight')go(view+1)};
+$('u').onclick=()=>{if(over||!M.length)return;stopThink();pre=sel=null;const p=[];do{p.unshift([H.pop(),M.pop()])}while(!cur().w);redo.push(p);view=M.length;draw()};
+$('f').onclick=()=>{if(over||think||!redo.length)return;for(const [s,m] of redo.pop()){H.push(s);M.push(m)}view=M.length;draw();fuad()};
+$('q').onclick=()=>{if(!over&&M.length)end(0,'təslim');draw()};
+$('n').onclick=()=>{if(!over&&M.length){end(0,'təslim');draw()}else start()};
+$('x').onclick=()=>{if(!over&&M.length)end(0,'təslim');$('reg').hidden=false};
+$('go').onclick=()=>{const n=$('ad').value.trim(),m=$('em').value.trim().toLowerCase();if(!n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){$('err').textContent='Ad və düzgün e-poçt yazın.';return}
+ const yeni=!users[m];email=m;users[m]={elo:200,...users[m],name:n};put('users',users);put('last',m);$('reg').hidden=true;start();
+ if(yeni)mail({_subject:'Yeni qeydiyyat: '+n,mesaj:`${m} e-poçtu "${n}" adı ilə qeydiyyatdan keçdi.`,tarix:tarix()}).catch(e=>console.error(e))};
+if(me()){$('ad').value=me().name;$('em').value=email}
+let prev=Date.now();setInterval(()=>{const now=Date.now(),k=cur().w?0:1;if(!over&&M.length){T[k]=Math.max(0,T[k]-(now-prev)/1000);if(!T[k]){end(k,'vaxt bitdi');draw()}}prev=now;info()},250);
+start();get('queue',[]).forEach(j=>run(j,[]));
+</script></body></html>
