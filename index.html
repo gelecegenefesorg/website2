@@ -1,269 +1,98 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="az">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>AZ Flight Simulator 3D</title>
-<link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.134/Build/Cesium/Widgets/widgets.css">
-<script src="https://cesium.com/downloads/cesiumjs/releases/1.134/Build/Cesium/Cesium.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sürpriz</title>
+<meta name="claude:search" content="Telefon üçün 5 saniyəlik saxta virus zarafatı. Qlitç effektləri, yaşıl kod və kəllə görünür, sonda zarafat olduğu yazılır. Fake virus prank animation.">
 <style>
-*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:13px system-ui,sans-serif}
-#map{position:absolute;inset:0}
-#hud,#info,#dash,#menu{position:absolute;z-index:2}
-#hud{top:8px;left:8px;right:8px;display:flex;justify-content:center;gap:16px;background:#071522bb;padding:8px;border-radius:12px;text-align:center}
-#hud b{display:block;color:#5fffd0;font-size:18px}
-#info{top:68px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;background:#000a;padding:6px 12px;border-radius:8px;text-align:center;white-space:pre-line}
-#horizon{z-index:1;position:absolute;top:45%;left:35%;width:30%;border-top:2px solid #5fffd0aa;pointer-events:none}
-#cross{z-index:1;position:absolute;top:45%;left:50%;width:14px;height:14px;margin:-6px -7px;border:2px solid #ffd45c;border-radius:50%;pointer-events:none}
-#dash{bottom:0;left:0;right:0;padding:8px 8px calc(30px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#080c12ee);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}
-button{background:#152c40dd;color:#fff;border:1px solid #6b91a8;border-radius:10px;padding:12px 15px;font-size:14px;touch-action:none}
-button.on,button:active{background:#087f9c}
-#credits{position:absolute;bottom:2px;left:6px;right:6px;z-index:3;font-size:10px}
-#menu{inset:0;background:#071522e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;z-index:5}
-#menu h1{margin:0;font-size:28px}
-[hidden]{display:none!important}
-#cockpit{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#000}
+html,body{margin:0;height:100%}
+body{background:#000;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+button{position:fixed;left:50%;bottom:0;margin-bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font:bold 18px monospace;background:#000;color:#3f6;border:2px solid #3f6;padding:12px 28px}
+button[hidden]{display:none}
 </style>
 </head>
 <body>
-<div id="map"></div>
-<svg id="cockpit" viewBox="0 0 100 100" preserveAspectRatio="none">
-  <path fill="#171c22" d="M0 0H100V100H0Z M4 13L72 11V68L4 74Z M77 11L96 13V74L77 69Z" fill-rule="evenodd"/>
-  <path fill="#2b333d" d="M0 80Q50 62 100 80V100H0Z"/>
-</svg>
-<div id="horizon"></div><div id="cross"></div>
-<div id="hud">
-  <div>Hündürlük, m<b id="alt">0</b></div>
-  <div>Sürət, km/s<b id="spd">0</b></div>
-  <div>Kurs<b id="hdg">0°</b></div>
-  <div>Mühərrik<b id="thr">60%</b></div>
-  <div>Vaxt<b id="time">0:00</b></div>
-</div>
-<div id="info">Xəritə yüklənir...</div>
-<div id="dash">
-  <button data-k="left">◀ Sol</button>
-  <button data-k="up">▲ Qalx</button>
-  <button data-k="down">▼ En</button>
-  <button data-k="right">Sağ ▶</button>
-  <button data-k="minus">− Güc</button>
-  <button data-k="plus">+ Güc</button>
-  <button id="sound">🔇 Səs</button>
-  <button id="pause">⏸ Fasilə</button>
-  <button id="full">⛶</button>
-</div>
-<div id="credits"></div>
-<div id="menu">
-  <h1>AZ Flight Simulator 3D</h1>
-  <div id="msg">Bakı üzərində 4 nöqtədən uçun və aeroporta qayıdın.<br>Klaviatura: oxlar, W/S güc, P fasilə.</div>
-  <button id="start" disabled>Uçuşa başla</button>
-</div>
-
+<canvas id="c" aria-label="Saxta virus animasiyası"></canvas>
+<button id="again">Hədiyyəni aç 🎁</button>
 <script>
-const GOOGLE_MAPS_API_KEY = "GOOGLE_API_KEY_BURAYA";
-const $ = id => document.getElementById(id);
-const rad = Cesium.Math.toRadians, deg = Cesium.Math.toDegrees;
-
-const points = [
-  ["Heydər Əliyev Mərkəzi", 49.8675, 40.3959],
-  ["Qız Qalası", 49.8372, 40.3661],
-  ["Alov Qüllələri", 49.8277, 40.3595],
-  ["Dövlət Bayrağı Meydanı", 49.8494, 40.3467],
-  ["Bakı aeroportu", 50.0467, 40.4675]
-];
-
-let viewer, p, next, time, marker, ground = 0, frame = 0;
-let flying = false, paused = false, last = 0, audio, osc, gain, muted = true;
-const keys = new Set();
-
-function reset() {
-  p = { lon: 49.95, lat: 40.43, alt: 900, hdg: 250, pitch: 0, roll: 0, speed: 420, thr: 60 };
-  next = 0; time = 0; ground = 0; keys.clear();
-  showMarker(); camera(); hud();
-}
-
-function showMarker() {
-  if (marker) viewer.entities.remove(marker);
-  const [name, lon, lat] = points[next];
-  marker = viewer.entities.add({
-    position: Cesium.Cartesian3.fromDegrees(lon, lat, 350),
-    point: { pixelSize: 18, color: Cesium.Color.GOLD, outlineWidth: 3,
-             disableDepthTestDistance: Number.POSITIVE_INFINITY },
-    label: { text: name, font: "bold 15px sans-serif", showBackground: true,
-             pixelOffset: new Cesium.Cartesian2(0, -28),
-             disableDepthTestDistance: Number.POSITIVE_INFINITY }
-  });
-}
-
-function camera() {
-  viewer.camera.setView({
-    destination: Cesium.Cartesian3.fromDegrees(p.lon, p.lat, p.alt),
-    orientation: { heading: rad(p.hdg), pitch: rad(p.pitch - 5), roll: rad(p.roll) }
-  });
-}
-
-// Hədəfə məsafə (m) və istiqamət (dərəcə)
-function target() {
-  const [, lon, lat] = points[next];
-  const x = (lon - p.lon) * 111320 * Math.cos(rad(p.lat));
-  const y = (lat - p.lat) * 111320;
-  return { dist: Math.hypot(x, y), dir: (deg(Math.atan2(x, y)) + 360) % 360 };
-}
-
-const clock = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
-
-function hud() {
-  $("alt").textContent = Math.round(p.alt);
-  $("spd").textContent = Math.round(p.speed);
-  $("hdg").textContent = Math.round(p.hdg) % 360 + "°";
-  $("thr").textContent = Math.round(p.thr) + "%";
-  $("time").textContent = clock(time);
-  $("horizon").style.transform = `translateY(${p.pitch * 4}px) rotate(${-p.roll}deg)`;
-  const t = target(), turn = ((t.dir - p.hdg + 540) % 360) - 180;
-  const arrow = Math.abs(turn) < 10 ? "⬆ düz" : turn < 0 ? "⬅ sola" : "➡ sağa";
-  let text = `${points[next][0]}: ${(t.dist / 1000).toFixed(1)} km, ${arrow}`;
-  if (p.speed < 240) text += "\n⚠ Sürət azdır! Gücü artırın";
-  else if (p.alt - ground < 200) text += "\n⚠ Yer yaxındır! Qalxın";
-  $("info").textContent = text;
-}
-
-function end(title) {
-  flying = false; keys.clear(); sound();
-  $("msg").textContent = title;
-  $("start").textContent = "Yenidən uç";
-  $("menu").hidden = false;
-}
-
-function update(dt) {
-  time += dt;
-  const roll = keys.has("left") ? -30 : keys.has("right") ? 30 : 0;
-  p.roll += (roll - p.roll) * Math.min(1, dt * 2.5);
-  if (keys.has("up")) p.pitch += 12 * dt;
-  else if (keys.has("down")) p.pitch -= 12 * dt;
-  else p.pitch *= Math.pow(0.5, dt);
-  p.pitch = Cesium.Math.clamp(p.pitch, -25, 20);
-  if (keys.has("plus")) p.thr = Math.min(100, p.thr + 30 * dt);
-  if (keys.has("minus")) p.thr = Math.max(0, p.thr - 30 * dt);
-
-  const wanted = 180 + p.thr * 4 - p.pitch * 6;
-  p.speed += (wanted - p.speed) * Math.min(1, dt * 0.3);
-  if (p.speed < 220) p.pitch = Math.max(-25, p.pitch - 25 * dt); // stall
-
-  const v = p.speed / 3.6;
-  // Oyun üçün dönmə real təyyarədən 2.5 dəfə cəlddir
-  p.hdg = (p.hdg + deg(9.81 * Math.tan(rad(p.roll)) / Math.max(v, 50)) * 2.5 * dt + 360) % 360;
-  const flat = v * Math.cos(rad(p.pitch)) * dt;
-  p.lat += flat * Math.cos(rad(p.hdg)) / 111320;
-  p.lon += flat * Math.sin(rad(p.hdg)) / (111320 * Math.cos(rad(p.lat)));
-  p.alt = Math.min(6000, p.alt + v * Math.sin(rad(p.pitch)) * dt);
-
-  if (++frame % 15 === 0 && viewer.scene.sampleHeightSupported) {
-    const h = viewer.scene.sampleHeight(Cesium.Cartographic.fromDegrees(p.lon, p.lat));
-    if (h !== undefined) ground = h;
+const c=document.getElementById('c'),x=c.getContext('2d'),btn=document.getElementById('again');
+let W,H,S,start,raf,drops;
+const skull=['...#######...','.###########.','#############','#############','##...###...##','#.....#.....#','##...###...##','######.######','.###########.','..#########..','..#.#.#.#.#..','..#########..'];
+const logs=['> sistemə giriş...','> şifrə qırıldı','> fayllar kopyalanır','> qalereya açıldı','> kamera aktivdir','> yaddaş silinir'];
+const rnd=n=>Math.random()*n;
+function size(){const d=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);S=Math.min(W,H,500)/400;drops=Array.from({length:Math.ceil(W/16)},()=>rnd(H))}
+function text(s,y,px,col){x.font=`bold ${px*S}px monospace`;x.textAlign='center';x.fillStyle=col;x.fillText(s,W/2,y,W*.94)}
+function drawSkull(ox,oy,p,col){x.fillStyle=col;skull.forEach((r,j)=>[...r].forEach((v,i)=>{if(v=='#')x.fillRect(ox+(i-6.5)*p,oy+(j-6)*p,p+1,p+1)}))}
+function poly(col,pts){x.fillStyle=col;x.beginPath();pts.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.fill()}
+function evil(ox,oy,p){
+  const P=(a,b)=>[ox+a*p,oy+b*p];
+  for(const s of [-1,1]){
+    poly('#000',[P(s*6,-3.6),P(s*.6,-.8),P(s*1.4,1.4),P(s*5.2,.8)]);
+    x.shadowColor='#f00';x.shadowBlur=35;
+    poly('#f00',[P(s*4.8,-1.6),P(s*1.6,-.1),P(s*3,.9),P(s*4.6,.3)]);
+    x.shadowBlur=0;
+    poly('#ff0',[P(s*3.2,-.6),P(s*3,.6),P(s*2.8,-.4)]);
   }
-  if (p.alt < ground + 15) return end("💥 Qəza! Təyyarə yerə dəydi.");
-
-  if (target().dist < 450) {
-    next++;
-    if (next === points.length) {
-      next--;
-      let best = 0;
-      try {
-        best = +localStorage.getItem("azflight") || 0;
-        if (!best || time < best) localStorage.setItem("azflight", best = time);
-      } catch (e) {}
-      return end(`🏆 Tapşırıq tamamlandı! Vaxt: ${clock(time)}. Rekord: ${clock(best || time)}`);
+  poly('#000',[P(-5,2),P(0,2.8),P(5,2),P(3.5,6.5),P(0,7.4),P(-3.5,6.5)]);
+  for(let i=-4;i<4;i++){
+    const f=i==-3||i==2?2.6:1.2;
+    poly('#fff',[P(i,2.2),P(i+1,2.2),P(i+.5,2.4+f)]);
+    poly('#ddd',[P(i,6.3),P(i+1,6.3),P(i+.5,6.3-f*.7)]);
+  }
+  x.strokeStyle='#000';x.lineWidth=p*.25;x.beginPath();x.moveTo(...P(1,-6));x.lineTo(...P(0,-4.5));x.lineTo(...P(1.5,-3.5));x.lineTo(...P(.3,-1.8));x.stroke();
+  x.fillStyle='#c00';for(const [a,l] of [[-3,3],[-.5,1.5],[2.5,4]])x.fillRect(ox+a*p,oy+6*p,p*.45,l*p);
+}
+function draw(now){
+  start??=now;const t=Math.min((now-start)/1000,5);
+  x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,W,H);
+  if(t<3.3){
+    x.font='14px monospace';x.textAlign='left';x.fillStyle='#1c7a35';
+    drops.forEach((y,i)=>{x.fillText(rnd(1)<.5?'0':'1',i*16,y);drops[i]=y>H?0:y+14});
+    if(t<1.6){
+      x.fillStyle='rgba(0,0,0,.85)';x.fillRect(10,H*.25-30*S,W-20,210*S);
+      x.textAlign='left';x.fillStyle='#3f6';x.font=`bold ${19*S}px monospace`;
+      logs.slice(0,1+Math.floor(t*4)).forEach((l,i)=>x.fillText(l,20,H*.25+i*32*S));
+    }else{
+      const g=Math.min(1,(t-1.6)/1.1),p=(9+g*13)*S,j=rnd(1)<.3?rnd(30)-15:0,cy=H*.4;
+      drawSkull(W/2-6+j,cy,p,'#0ff');drawSkull(W/2+6-j,cy,p,'#f03');drawSkull(W/2+j,cy,p,'#eee');evil(W/2+j,cy,p);
+      text('VİRUS AŞKARLANDI!',H*.72,36,'#f03');
+      text('Məlumatlar silinir: '+Math.floor(g*100)+'%',H*.72+44*S,20,'#fff');
+      x.fillStyle='#f03';x.fillRect(W*.1,H*.72+62*S,W*.8*g,10);
     }
-    showMarker();
-  }
-}
-
-function loop(now) {
-  const dt = Math.min((now - last) / 1000, 0.05);
-  last = now;
-  if (flying && !paused) {
-    update(dt); camera(); hud();
-    if (osc) osc.frequency.value = 50 + p.thr;
-  }
-  requestAnimationFrame(loop);
-}
-
-function sound() {
-  if (gain) gain.gain.value = muted || paused || !flying ? 0 : 0.05;
-}
-
-$("sound").onclick = () => {
-  if (!audio) {
-    audio = new AudioContext(); osc = audio.createOscillator(); gain = audio.createGain();
-    osc.type = "sawtooth"; osc.connect(gain).connect(audio.destination); osc.start();
-  }
-  muted = !muted;
-  $("sound").textContent = muted ? "🔇 Səs" : "🔊 Səs";
-  sound();
-};
-
-function pause(on) {
-  if (!flying) return;
-  paused = on; keys.clear(); sound();
-  $("pause").textContent = on ? "▶ Davam" : "⏸ Fasilə";
-}
-$("pause").onclick = () => pause(!paused);
-$("start").onclick = () => { reset(); $("menu").hidden = true; flying = true; pause(false); };
-$("full").onclick = () => document.fullscreenElement
-  ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
-
-document.querySelectorAll("[data-k]").forEach(b => {
-  const k = b.dataset.k;
-  b.onpointerdown = e => { e.preventDefault(); keys.add(k); b.classList.add("on"); };
-  b.onpointerup = b.onpointercancel = b.onpointerleave =
-    () => { keys.delete(k); b.classList.remove("on"); };
-  b.oncontextmenu = e => e.preventDefault();
-});
-
-const map = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", KeyW: "plus", KeyS: "minus" };
-addEventListener("keydown", e => {
-  if (e.code === "KeyP") pause(!paused);
-  if (map[e.code]) { e.preventDefault(); keys.add(map[e.code]); }
-});
-addEventListener("keyup", e => keys.delete(map[e.code]));
-addEventListener("blur", () => keys.clear());
-document.addEventListener("visibilitychange", () => { if (document.hidden) pause(true); });
-
-async function init() {
-  try {
-    viewer = new Cesium.Viewer("map", {
-      animation: false, timeline: false, baseLayerPicker: false, geocoder: false,
-      homeButton: false, sceneModePicker: false, navigationHelpButton: false,
-      fullscreenButton: false, infoBox: false, selectionIndicator: false,
-      baseLayer: false, creditContainer: "credits"
-    });
-    viewer.scene.screenSpaceCameraController.enableInputs = false;
-
-    let google = false;
-    if (GOOGLE_MAPS_API_KEY.startsWith("AIza")) {
-      try {
-        const tiles = await Cesium.createGooglePhotorealistic3DTileset(
-          { key: GOOGLE_MAPS_API_KEY, onlyUsingWithGoogleGeocoder: true });
-        viewer.scene.primitives.add(tiles);
-        viewer.scene.globe.show = false;
-        google = true;
-      } catch (e) { console.error(e); }
+    if(t>2.7){
+      x.fillStyle='#200';x.fillRect(0,0,W,H);
+      const p=W/13*(1+(t-2.7)*.5),ox=W/2+rnd(24)-12,oy=H/2+rnd(24)-12;
+      drawSkull(ox,oy,p,'#ddd');
+      evil(ox,oy,p);
     }
-    if (!google) {
-      // Açar yoxdursa: peyk şəkilli düz xəritə
-      viewer.imageryLayers.add(Cesium.ImageryLayer.fromProviderAsync(
-        Cesium.ArcGisMapServerImageryProvider.fromUrl(
-          "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer")));
-    }
-
-    reset();
-    $("start").disabled = false;
-    requestAnimationFrame(loop);
-  } catch (e) {
-    $("msg").textContent = "Xəta: " + e.message + ". İnterneti yoxlayıb səhifəni yeniləyin.";
+    for(let i=0;i<(t>1.6&&t<2.7?2:0);i++){const y=rnd(H),h=4+rnd(24);x.drawImage(c,0,y*c.height/H,c.width,h*c.height/H,rnd(50)-25,y,W,h)}
+  }else{
+    x.fillStyle='#000';x.fillRect(0,0,W,H);
+    text('Bir daha mənimlə',H*.38,38,'#f03');
+    text('zarafat etmə!',H*.38+46*S,38,'#f03');
+    text('Yoxsa telefonunun',H*.38+106*S,24,'#fff');
+    text('şifrəsini qıracam 😈',H*.38+138*S,24,'#fff');
+    text('(qorxma, bu zarafatdır)',H*.38+190*S,15,'#888');
   }
+  if(t<5)raf=requestAnimationFrame(draw);else btn.hidden=false;
 }
-init();
+let ac;
+function sound(){
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  ac??=new A();ac.resume();const n=ac.currentTime;
+  const tone=(type,f1,f2,a,b,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,n+a);o.frequency.exponentialRampToValueAtTime(f2,n+b);g.gain.setValueAtTime(v,n+a);g.gain.exponentialRampToValueAtTime(.001,n+b);o.connect(g).connect(ac.destination);o.start(n+a);o.stop(n+b)};
+  tone('sawtooth',40,160,0,2.7,.3);
+  for(let i=0;i<8;i++)tone('square',900,880,1.6+i*.13,1.66+i*.13,.08);
+  tone('sawtooth',1400,200,2.7,3.3,.35);tone('square',1470,230,2.7,3.3,.25);
+}
+function intro(){x.fillStyle='#000';x.fillRect(0,0,W,H);text('Sənə sürprizim var',H*.45,30,'#fff')}
+function init(){sound();btn.textContent='Yenidən bax';cancelAnimationFrame(raf);start=null;btn.hidden=true;navigator.vibrate?.([200,100,200,1000,500]);raf=requestAnimationFrame(draw)}
+addEventListener('resize',()=>{size();if(!btn.hidden){if(start)raf=requestAnimationFrame(draw);else intro()}});
+btn.onclick=init;
+size();intro();
 </script>
 </body>
 </html>
